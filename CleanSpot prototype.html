@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CleanSpot prototype</title>
+<meta name="claude:search" content="Clickable prototype of CleanSpot, a civic app for reporting illegal garbage dumping. It has a citizen phone flow (photo report, AI check, status tracking) and an authority dashboard with a priority task list and hotspot map. Similar to municipal grievance and smart-city complaint apps.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EAF2F0;--surface:#FFFFFF;--ink:#14201F;--mute:#5B6E6C;--brand:#0F5257;--brand-ink:#FFFFFF;--signal:#F2B705;--alert:#C8402B;--ok:#2E7D4F;--line:#CBDAD7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0D1B1B;--surface:#162726;--ink:#E6F0EE;--mute:#93AAA7;--brand:#4FB3B8;--brand-ink:#08201F;--line:#2A4140;--alert:#F07A62;--ok:#5CC48A}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0D1B1B;--surface:#162726;--ink:#E6F0EE;--mute:#93AAA7;--brand:#4FB3B8;--brand-ink:#08201F;--line:#2A4140;--alert:#F07A62;--ok:#5CC48A}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:'Bricolage Grotesque',system-ui,-apple-system,'Segoe UI',sans-serif;line-height:1.5}
+header{padding:28px 20px 8px;max-width:1040px;margin:auto}
+h1{font-size:clamp(2rem,6vw,3.2rem);font-weight:800;margin:0;letter-spacing:-.02em}
+header p{color:var(--mute);margin:6px 0 0;max-width:56ch}
+nav{display:flex;gap:8px;max-width:1040px;margin:18px auto 0;padding:0 20px}
+nav button{font:inherit;font-weight:600;padding:10px 18px;border-radius:999px;border:2px solid var(--brand);background:transparent;color:var(--brand);cursor:pointer}
+nav button[aria-selected="true"]{background:var(--brand);color:var(--brand-ink)}
+button:focus-visible{outline:3px solid var(--signal);outline-offset:2px}
+main{max-width:1040px;margin:18px auto 48px;padding:0 20px}
+.view{display:none}.view.on{display:block}
+.citizen{display:grid;grid-template-columns:minmax(280px,340px) 1fr;gap:32px;align-items:start}
+@media(max-width:760px){.citizen{grid-template-columns:1fr}}
+.phone{background:var(--surface);border:2px solid var(--ink);border-radius:30px;padding:16px;min-height:560px;display:flex;flex-direction:column}
+.phone h2{font-size:1.15rem;margin:4px 0 12px}
+.photo{height:190px;border-radius:14px;background:linear-gradient(160deg,#6F7F6B,#3E4A40);position:relative;overflow:hidden;margin-bottom:12px}
+.photo i{position:absolute;background:#8A6F4E;border-radius:6px}
+.photo .pin{position:absolute;left:10px;bottom:10px;background:rgba(0,0,0,.65);color:#fff;font-size:.75rem;padding:4px 8px;border-radius:8px}
+.btn{font:inherit;font-weight:600;padding:13px 16px;border-radius:14px;border:0;background:var(--brand);color:var(--brand-ink);cursor:pointer;width:100%;margin-top:auto}
+.btn.alt{background:transparent;border:2px solid var(--brand);color:var(--brand);margin-top:8px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:.93rem}
+.row b{font-weight:600}.row span{color:var(--mute);text-align:right}
+.tag{display:inline-block;padding:2px 10px;border-radius:999px;font-size:.8rem;font-weight:600}
+.hi{background:var(--alert);color:#fff}.md{background:var(--signal);color:#14201F}.lo{background:var(--ok);color:#fff}
+.steps{list-style:none;margin:0;padding:0}
+.steps li{display:flex;gap:12px;padding:10px 0;color:var(--mute)}
+.steps li:before{content:"";width:16px;height:16px;border-radius:50%;border:3px solid var(--line);flex:none;margin-top:3px;background:var(--surface)}
+.steps li.done{color:var(--ink)}.steps li.done:before{background:var(--ok);border-color:var(--ok)}
+.steps li.now:before{border-color:var(--signal);background:var(--signal)}
+.side h2{font-size:1.4rem;margin:0 0 8px}.side p{color:var(--mute);max-width:52ch}
+.side ol{padding-left:20px;max-width:52ch}.side li{margin:6px 0}
+.dash{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+@media(max-width:820px){.dash{grid-template-columns:1fr}}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px}
+.panel h2{font-size:1.1rem;margin:0 0 10px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;grid-column:1/-1}
+.stat{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.stat b{font-size:1.7rem;font-weight:800;display:block;line-height:1.1}.stat span{color:var(--mute);font-size:.85rem}
+.task{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:transparent;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer}
+.task[aria-pressed="true"]{border:2px solid var(--brand)}
+.task small{color:var(--mute);display:block}
+.map{width:100%;height:auto;border-radius:12px;background:var(--bg);color:var(--ink)}
+.detail{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+</style>
+</head>
+<body>
+<header>
+<h1>CleanSpot</h1>
+<p>Report illegal dumping in seconds. Authorities see what’s urgent first. This is a clickable prototype with sample data.</p>
+</header>
+<nav role="tablist">
+<button role="tab" id="t1" aria-selected="true" onclick="show('citizen')">Citizen app</button>
+<button role="tab" id="t2" aria-selected="false" onclick="show('dash')">Authority dashboard</button>
+</nav>
+<main>
+<section id="citizen" class="view on">
+<div class="citizen">
+<div class="phone" id="phone"></div>
+<div class="side">
+<h2>What the citizen does</h2>
+<p>Tap through the phone to follow one report from photo to cleanup.</p>
+<ol>
+<li>Take a geo-tagged photo of the dumped waste.</li>
+<li>AI checks the photo, names the waste type, and estimates volume.</li>
+<li>The report is routed to the right ward team with a priority.</li>
+<li>Track progress and see the after-cleanup photo.</li>
+</ol>
+</div>
+</div>
+</section>
+<section id="dash" class="view">
+<div class="dash">
+<div class="stats">
+<div class="stat"><b id="sOpen">4</b><span>Open reports</span></div>
+<div class="stat"><b>6.2 h</b><span>Average response</span></div>
+<div class="stat"><b id="sDone">0</b><span>Cleared today</span></div>
+</div>
+<div class="panel">
+<h2>Priority queue</h2>
+<div id="tasks"></div>
+<div class="detail" id="detail"></div>
+</div>
+<div class="panel">
+<h2>Hotspot map</h2>
+<svg class="map" viewBox="0 0 300 260" role="img" aria-label="Map of dumping reports near a lake and drain">
+<rect x="150" y="20" width="130" height="80" rx="40" fill="#7FB6C4" opacity=".55"/>
+<text x="178" y="64" font-size="11" fill="currentColor">Lake</text>
+<path d="M20 190 C90 170 130 210 280 160" stroke="#7FB6C4" stroke-width="6" fill="none" opacity=".7"/>
+<text x="30" y="212" font-size="10" fill="currentColor">Stormwater drain</text>
+<g id="dots"></g></svg>
+<p style="color:var(--mute);font-size:.88rem;margin:8px 0 0">Bigger halos mean larger dumps. Select a report to highlight it.</p>
+</div>
+</div>
+</section>
+</main>
+<script>
+var step=0,done=0,sel=1;
+var reports=[
+{id:1,t:'Construction debris',loc:'Near Varthur Lake, Ward 150',p:'hi',v:'2.5 m³',why:'40 m from lake, rain forecast tonight',st:0,x:200,y:105,r:16},
+{id:2,t:'Mixed household waste',loc:'Outside govt. school, Ward 82',p:'hi',v:'1.2 m³',why:'Next to a school entrance',st:0,x:70,y:70,r:11},
+{id:3,t:'E-waste',loc:'Service road, Ward 64',p:'md',v:'0.4 m³',why:'Hazardous items, away from water',st:0,x:230,y:205,r:9},
+{id:4,t:'Household waste',loc:'Park corner, Ward 71',p:'lo',v:'0.6 m³',why:'Low risk, reported 2 days ago',st:0,x:110,y:160,r:8}];
+var labels={hi:'High',md:'Medium',lo:'Low'},stn=['Received','Assigned','Cleared'];
+var pic='<i style="left:30px;bottom:30px;width:90px;height:50px"></i><i style="left:100px;bottom:50px;width:70px;height:60px;background:#9B8366"></i><i style="left:150px;bottom:24px;width:80px;height:40px;background:#6B5A44"></i>';
+function show(v){document.getElementById('citizen').className='view'+(v=='citizen'?' on':'');document.getElementById('dash').className='view'+(v=='dash'?' on':'');
+document.getElementById('t1').setAttribute('aria-selected',v=='citizen');document.getElementById('t2').setAttribute('aria-selected',v=='dash');}
+function go(n){step=n;phone();}
+function phone(){var h='';
+if(step==0){h='<h2>Report dumping</h2><div class="photo">'+pic+'<span class="pin">12.9385° N, 77.7410° E · 10:42</span></div><div class="row"><b>Location</b><span>Near Varthur Lake</span></div><div class="row"><b>Language</b><span>English, ಕನ್ನಡ, हिन्दी</span></div><div class="row"><b>Account</b><span>Not needed</span></div><button class="btn" onclick="go(1)">Send report</button>';}
+else if(step==1){h='<h2>AI check</h2><div class="photo">'+pic+'</div><div class="row"><b>Dumped waste found</b><span>Yes, 96% sure</span></div><div class="row"><b>Type</b><span>Construction debris</span></div><div class="row"><b>Volume</b><span>About 2.5 m³</span></div><div class="row"><b>Duplicate</b><span>No</span></div><div class="row"><b>Priority</b><span><span class="tag hi">High</span></span></div><div class="row"><b>Sent to</b><span>Ward 150 zone officer</span></div><button class="btn" onclick="go(2)">Track my report</button>';}
+else{var s=step-2;h='<h2>Report #1042</h2><ul class="steps"><li class="'+(s>=0?'done':'')+'"><div><b>Received</b><br>10:42, AI verified</div></li><li class="'+(s>=1?'done':(s==0?'now':''))+'"><div><b>Assigned</b><br>'+(s>=1?'Crew B, due by 6 pm':'Waiting for a crew')+'</div></li><li class="'+(s>=2?'done':(s==1?'now':''))+'"><div><b>Cleared</b><br>'+(s>=2?'After-photo uploaded':'Not yet')+'</div></li></ul>'+(s>=2?'<div class="photo" style="height:120px;background:linear-gradient(160deg,#8FA98B,#5E7A5C)"><span class="pin">After cleanup, 5:15 pm</span></div><p style="color:var(--ok);font-weight:600;margin:0 0 8px">Cleared. You earned 20 points.</p>':'')+'<button class="btn" onclick="go('+(s<2?step+1:0)+')">'+(s==0?'Simulate: crew assigned':s==1?'Simulate: crew clears it':'Report another')+'</button>';}
+document.getElementById('phone').innerHTML=h;}
+function tasks(){var h='',open=0;
+reports.forEach(function(r){if(r.st<2)open++;h+='<button class="task" aria-pressed="'+(r.id==sel)+'" onclick="pick('+r.id+')"><span class="tag '+r.p+'">'+labels[r.p]+'</span> <b>'+r.t+'</b><small>'+r.loc+' · '+stn[r.st]+'</small></button>';});
+document.getElementById('tasks').innerHTML=h;document.getElementById('sOpen').textContent=open;document.getElementById('sDone').textContent=done;
+var r=reports.filter(function(x){return x.id==sel})[0];
+document.getElementById('detail').innerHTML='<b>'+r.t+'</b><div class="row"><b>Volume</b><span>'+r.v+'</span></div><div class="row"><b>Why this priority</b><span>'+r.why+'</span></div><div class="row"><b>Status</b><span>'+stn[r.st]+'</span></div>'+(r.st<2?'<button class="btn alt" style="width:auto" onclick="adv('+r.id+')">'+(r.st==0?'Assign to crew':'Mark as cleared')+'</button>':'');
+var d='';reports.forEach(function(x){var c=x.p=='hi'?'#C8402B':x.p=='md'?'#F2B705':'#2E7D4F';
+d+='<circle cx="'+x.x+'" cy="'+x.y+'" r="'+(x.r+10)+'" fill="'+c+'" opacity=".2"/><circle cx="'+x.x+'" cy="'+x.y+'" r="'+(x.id==sel?9:6)+'" fill="'+c+'" stroke="'+(x.id==sel?'currentColor':'none')+'" stroke-width="3"'+(x.st==2?' opacity=".35"':'')+'/>';});
+document.getElementById('dots').innerHTML=d;}
+function pick(i){sel=i;tasks();}
+function adv(i){reports.forEach(function(r){if(r.id==i){r.st++;if(r.st==2)done++;}});tasks();}
+phone();tasks();
+</script>
+</body>
+</html>
