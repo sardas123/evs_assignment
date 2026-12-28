@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CleanSpot: report illegal dumping</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>CleanSpot</h1>
+  <p>Report illegal dumping. Authorities see what is urgent first.</p>
+</header>
+
+<nav role="tablist">
+  <button role="tab" id="tab-report" aria-selected="true" data-view="report">Report dumping</button>
+  <button role="tab" id="tab-dash" aria-selected="false" data-view="dash">Authority dashboard</button>
+</nav>
+
+<main>
+  <section id="report" class="view on">
+    <form id="form" class="card" novalidate>
+      <h2>New report</h2>
+
+      <label>Photo of the waste
+        <input type="file" id="photo" accept="image/*" capture="environment">
+      </label>
+      <img id="preview" alt="Preview of the uploaded photo" hidden>
+
+      <div class="loc">
+        <button type="button" id="locBtn" class="btn alt">Use my location</button>
+        <span id="locText">Location not set</span>
+      </div>
+
+      <label>Type of waste
+        <select id="type">
+          <option value="household">Household waste</option>
+          <option value="construction">Construction debris</option>
+          <option value="ewaste">E-waste</option>
+          <option value="hazardous">Hazardous (chemicals, batteries)</option>
+          <option value="medical">Medical waste</option>
+        </select>
+      </label>
+
+      <label>Size of the dump
+        <select id="size">
+          <option value="small">Small (a few bags)</option>
+          <option value="medium">Medium (a car boot or more)</option>
+          <option value="large">Large (a truckload)</option>
+        </select>
+      </label>
+
+      <label>What is nearby?
+        <select id="site">
+          <option value="none">Nothing in particular</option>
+          <option value="road">Busy roadside</option>
+          <option value="drain">Drain or canal</option>
+          <option value="water">Lake or river</option>
+          <option value="school">School or hospital</option>
+        </select>
+      </label>
+
+      <label>Notes (optional)
+        <textarea id="desc" rows="3" maxlength="200" placeholder="Landmark, how long it has been there..."></textarea>
+      </label>
+
+      <p id="error" class="error" role="alert" hidden></p>
+      <button class="btn" type="submit">Submit report</button>
+    </form>
+
+    <div id="result" class="card" hidden></div>
+  </section>
+
+  <section id="dash" class="view">
+    <div class="stats">
+      <div class="stat"><b id="sOpen">0</b><span>Open reports</span></div>
+      <div class="stat"><b id="sHigh">0</b><span>High priority open</span></div>
+      <div class="stat"><b id="sDone">0</b><span>Cleared</span></div>
+    </div>
+
+    <div class="grid">
+      <div class="card">
+        <div class="bar">
+          <h2>Priority queue</h2>
+          <select id="filter" aria-label="Filter by status">
+            <option value="all">All</option>
+            <option value="0">Received</option>
+            <option value="1">Assigned</option>
+            <option value="2">Cleared</option>
+          </select>
+        </div>
+        <div id="list"></div>
+      </div>
+
+      <div class="card">
+        <h2>Hotspot map</h2>
+        <svg id="map" viewBox="0 0 300 220" role="img" aria-label="Map of report locations"></svg>
+        <p class="note">Dots are placed from each report's GPS coordinates. Colour shows priority.</p>
+        <button id="reset" class="btn alt">Reset sample data</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<div id="toast" role="status"></div>
+<script src="script.js"></script>
+</body>
+</html>
